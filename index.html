@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>地球と太陽 ― 季節のしくみ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --space-1:#070b1f;
+    --space-2:#0e1430;
+    --space-3:#141a3d;
+    --sun:#ffd166;
+    --sun-deep:#ff8c42;
+    --earth:#2a7fd0;
+    --axis:#ff5470;
+    --ink:#eaf0ff;
+    --ink-dim:#9aa6cc;
+    --line:rgba(255,255,255,.10);
+    --glass:rgba(18,24,54,.55);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Zen Kaku Gothic New",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(120% 90% at 80% -10%, rgba(120,90,255,.18), transparent 55%),
+      radial-gradient(100% 80% at 0% 110%, rgba(255,140,66,.10), transparent 50%),
+      linear-gradient(160deg,var(--space-1),var(--space-2) 55%,var(--space-3));
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  .wrap{
+    display:grid;
+    grid-template-columns:1fr 360px;
+    gap:18px;
+    max-width:1320px;
+    margin:0 auto;
+    padding:22px 20px 40px;
+  }
+  header.top{grid-column:1 / -1;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+  .eyebrow{
+    font-family:"Space Grotesk",sans-serif;
+    letter-spacing:.32em;text-transform:uppercase;
+    font-size:11px;color:var(--sun);font-weight:500;
+  }
+  h1{font-size:clamp(22px,3.4vw,34px);font-weight:900;letter-spacing:.01em;line-height:1.1}
+  h1 small{display:block;font-size:13px;font-weight:400;color:var(--ink-dim);margin-top:6px;letter-spacing:.02em}
+
+  /* stage */
+  .stage-card{
+    position:relative;border-radius:18px;overflow:hidden;
+    border:1px solid var(--line);
+    background:radial-gradient(120% 120% at 50% 0%, rgba(40,52,110,.35), rgba(7,11,31,.2));
+    height:560px;
+  }
+  #scene{display:block;width:100%;height:100%}
+  #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .lbl{
+    position:absolute;transform:translate(-50%,-50%);
+    font-size:11px;font-weight:700;line-height:1;white-space:nowrap;
+    padding:3px 8px;border-radius:999px;
+    background:rgba(7,11,31,.72);border:1px solid var(--line);
+    backdrop-filter:blur(4px);color:var(--ink);
+    transition:opacity .15s;
+  }
+  .lbl.jp{color:#ffb3b3;border-color:rgba(255,80,80,.55)}
+  .lbl.pole{font-size:10px;color:var(--ink-dim);background:rgba(7,11,31,.55)}
+  .stage-hint{
+    position:absolute;left:14px;bottom:70px;
+    font-size:11px;color:var(--ink-dim);
+    background:rgba(7,11,31,.5);border:1px solid var(--line);
+    padding:6px 10px;border-radius:8px;backdrop-filter:blur(6px);
+    pointer-events:none;
+  }
+  .stage-bar{
+    position:absolute;left:16px;right:16px;bottom:14px;z-index:3;
+    display:flex;align-items:center;gap:12px;
+    padding:9px 14px;border-radius:14px;
+    background:rgba(7,11,31,.66);border:1px solid var(--line);backdrop-filter:blur(8px);
+  }
+  .stage-bar .tlabel{font-size:12.5px;color:var(--ink-dim);white-space:nowrap;display:flex;align-items:center;gap:4px}
+  .stage-bar .tlabel b{font-family:"Space Grotesk",sans-serif;color:#cfe3ff;font-size:15px;letter-spacing:.02em}
+  .stage-bar input[type=range]{flex:1;min-width:60px}
+  .stage-bar .now{
+    font-family:"Zen Kaku Gothic New",sans-serif;font-size:12px;font-weight:700;white-space:nowrap;
+    color:var(--space-1);background:#8fd0ff;border:none;border-radius:999px;padding:7px 13px;cursor:pointer;
+    transition:filter .12s;
+  }
+  .stage-bar .now:hover{filter:brightness(1.06)}
+  .stage-bar .now:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .scale-note{
+    position:absolute;right:14px;top:12px;
+    font-size:10.5px;color:var(--ink-dim);text-align:right;line-height:1.5;
+    background:rgba(7,11,31,.5);border:1px solid var(--line);
+    padding:6px 10px;border-radius:8px;backdrop-filter:blur(6px);max-width:210px;
+    pointer-events:none;
+  }
+  .play-group{position:absolute;left:14px;top:12px;z-index:3;display:flex;gap:6px}
+  .play-btn{
+    display:flex;align-items:center;gap:8px;
+    font-family:"Zen Kaku Gothic New",sans-serif;font-size:13px;font-weight:700;
+    color:var(--space-1);background:var(--sun);
+    border:none;border-radius:999px;padding:8px 15px;cursor:pointer;
+    box-shadow:0 4px 18px rgba(255,209,102,.28);
+    transition:transform .12s ease,filter .12s ease;
+  }
+  .play-btn:hover{transform:translateY(-1px)}
+  .play-btn:active{transform:translateY(0)}
+  .play-btn.on{background:#ff8c42;color:#fff}
+  .play-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .play-note{
+    position:absolute;left:14px;top:52px;z-index:2;max-width:240px;
+    font-size:10.5px;line-height:1.5;color:var(--ink-dim);
+    background:rgba(7,11,31,.5);border:1px solid var(--line);
+    padding:5px 9px;border-radius:8px;backdrop-filter:blur(6px);pointer-events:none;
+  }
+
+  .view-toggle{
+    position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:3;
+    display:flex;gap:3px;padding:3px;border-radius:999px;
+    background:rgba(7,11,31,.6);border:1px solid var(--line);backdrop-filter:blur(8px);
+  }
+  .view-toggle button{
+    font-family:"Zen Kaku Gothic New",sans-serif;font-size:12.5px;font-weight:700;
+    color:var(--ink-dim);background:transparent;border:none;border-radius:999px;
+    padding:7px 14px;cursor:pointer;transition:background .12s,color .12s;white-space:nowrap;
+  }
+  .view-toggle button.on{background:var(--sun);color:var(--space-1)}
+  .view-toggle button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+  .lbl.sun{color:#ffe1a8;border-color:rgba(255,209,102,.55)}
+  @media (max-width:560px){
+    .view-toggle button{font-size:11px;padding:6px 10px}
+  }
+
+  /* panel */
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{
+    background:var(--glass);border:1px solid var(--line);
+    border-radius:16px;padding:18px 18px 16px;backdrop-filter:blur(10px);
+  }
+  .card h2{
+    font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--ink-dim);font-weight:700;margin-bottom:14px;
+    font-family:"Space Grotesk",sans-serif;
+  }
+  .ctl{margin-bottom:18px}
+  .ctl:last-child{margin-bottom:0}
+  .ctl-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+  .ctl-head .lab{font-size:14px;font-weight:700}
+  .ctl-head .val{font-family:"Space Grotesk",sans-serif;font-size:14px;color:var(--sun);font-weight:500}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:99px;
+    background:linear-gradient(90deg,var(--sun-deep),var(--sun));outline:none;cursor:pointer;
+  }
+  input[type=range].cool{background:linear-gradient(90deg,#1a4a8a,var(--earth))}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+    background:#fff;border:3px solid var(--space-1);cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,.4);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--space-1);cursor:pointer;
+  }
+  input[type=range]:focus-visible{box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+  .ticks{display:flex;justify-content:space-between;margin-top:7px;font-size:10.5px;color:var(--ink-dim)}
+
+  .quick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .quick button{
+    font-family:"Zen Kaku Gothic New",sans-serif;font-size:12.5px;font-weight:700;
+    color:var(--ink);background:rgba(255,255,255,.05);
+    border:1px solid var(--line);border-radius:10px;padding:9px 6px;cursor:pointer;
+    transition:background .12s,border-color .12s;
+  }
+  .quick button:hover{background:rgba(255,255,255,.10)}
+  .quick button.on{background:rgba(255,209,102,.16);border-color:var(--sun)}
+  .quick button:focus-visible{outline:2px solid var(--sun);outline-offset:1px}
+  .quick button span{display:block;font-size:10px;color:var(--ink-dim);font-weight:400;margin-top:2px}
+
+  /* readout */
+  .season-big{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .season-dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 14px currentColor}
+  .season-big .t{font-size:20px;font-weight:900;line-height:1.15}
+  .season-big .t small{display:block;font-size:12px;font-weight:400;color:var(--ink-dim)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:11px;padding:11px 12px}
+  .stat .k{font-size:10.5px;color:var(--ink-dim);letter-spacing:.04em;margin-bottom:5px}
+  .stat .v{font-family:"Space Grotesk",sans-serif;font-size:19px;font-weight:700}
+  .stat .v small{font-size:12px;color:var(--ink-dim);font-weight:400;margin-left:2px}
+  .daynight{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px}
+
+  .fact{
+    grid-column:1 / -1;
+    background:linear-gradient(120deg,rgba(255,140,66,.10),rgba(120,90,255,.10));
+    border:1px solid var(--line);border-radius:16px;padding:16px 20px;
+    display:flex;gap:14px;align-items:flex-start;
+  }
+  .fact .mark{font-size:22px;line-height:1;flex:none;margin-top:2px}
+  .fact p{font-size:13.5px;line-height:1.7;color:var(--ink)}
+  .fact b{color:var(--sun)}
+
+  @media (max-width:900px){
+    .wrap{grid-template-columns:1fr}
+    .stage-card{height:440px;order:1}
+    .panel{order:2}
+    .scale-note{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .play-btn{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Earth · Sun · Seasons</div>
+      <h1>地球と太陽のうごき
+        <small>スライダーで公転と自転を動かして、季節が生まれるしくみを確かめる</small>
+      </h1>
+    </div>
+  </header>
+
+  <div class="stage-card">
+    <canvas id="scene"></canvas>
+    <div id="labels"></div>
+    <div class="play-group">
+      <button class="play-btn" id="playDay">▶ 1日</button>
+      <button class="play-btn" id="playYear">▶ 1年</button>
+    </div>
+    <div class="play-note">1日=自転1回ごとに公転も1日進む（実際の比率）／1年=季節を早送り</div>
+    <div class="view-toggle" role="group" aria-label="視点モード">
+      <button id="viewSun" class="on">☀ 太陽中心</button>
+      <button id="viewEarth">🌍 地球中心</button>
+    </div>
+    <div class="scale-note">大きさ・距離はデフォルメ表示。<br>実際は太陽は地球の約109倍、<br>距離は太陽直径の約107個分。</div>
+    <div class="stage-hint">ドラッグで視点回転 / ホイール・ピンチで拡大縮小　｜　黄=赤道・橙点線=回帰線(±23.4°)</div>
+    <div class="stage-bar">
+      <span class="tlabel">🕐<b id="timeStage">12:00</b></span>
+      <input type="range" id="spinStage" class="cool" min="0" max="1439" value="720" step="1" aria-label="時刻（地球の自転）">
+      <button class="now" id="nowBtn">現在時刻</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="card">
+      <h2>Controls</h2>
+      <div class="ctl">
+        <div class="ctl-head"><span class="lab">公転（1年のどこ）</span><span class="val" id="dateVal">―</span></div>
+        <input type="range" id="orbit" min="0" max="364" value="172" step="1">
+        <div class="ticks"><span>1月</span><span>4月</span><span>7月</span><span>10月</span><span>12月</span></div>
+      </div>
+      <div class="quick" style="margin-bottom:18px">
+        <button data-day="79">春分 <span>3/20頃</span></button>
+        <button data-day="172">夏至 <span>6/21頃</span></button>
+        <button data-day="265">秋分 <span>9/23頃</span></button>
+        <button data-day="356">冬至 <span>12/22頃</span></button>
+      </div>
+      <div class="ctl">
+        <div class="ctl-head"><span class="lab">自転（1日の時刻）</span><span class="val" id="timeVal">12:00</span></div>
+        <input type="range" id="spin" class="cool" min="0" max="1439" value="720" step="1">
+        <div class="ticks"><span>0時</span><span>6時</span><span>12時</span><span>18時</span><span>24時</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>いま起きていること（北半球・東京基準）</h2>
+      <div class="season-big">
+        <span class="season-dot" id="seasonDot"></span>
+        <span class="t"><span id="seasonName">―</span>
+          <small id="seasonSub">―</small>
+        </span>
+      </div>
+      <div class="grid2">
+        <div class="stat"><div class="k">太陽の赤緯</div><div class="v"><span id="decl">―</span><small>°</small></div></div>
+        <div class="stat"><div class="k">正午の太陽高度</div><div class="v"><span id="alt">―</span><small>°</small></div></div>
+        <div class="stat"><div class="k">昼の長さ</div><div class="v"><span id="daylen">―</span><small>時間</small></div></div>
+        <div class="stat"><div class="k">東京は今</div><div class="v"><span class="daynight" id="dn">―</span></div></div>
+      </div>
+    </div>
+
+    <div class="fact">
+      <span class="mark">⊙</span>
+      <p id="factText"></p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+
+// ---------- 天文定数 ----------
+const TILT = 23.44;                 // 地軸の傾き(度)
+const TILT_RAD = TILT*Math.PI/180;
+const LAT = 35.68;                  // 東京の緯度(度)
+const LAT_RAD = LAT*Math.PI/180;
+const DAY_SOLSTICE_WINTER = 356;    // 冬至(おおよそ)
+const DAY_YEAR = 365;
+
+// 日付(0-364) -> 公転角 θ。θ=0 で冬至(地球+X側,北極が太陽から最も離れる), θ=π で夏至
+function dayToTheta(day){
+  return ((day - DAY_SOLSTICE_WINTER + DAY_YEAR) % DAY_YEAR) / DAY_YEAR * Math.PI*2;
+}
+// 太陽赤緯 δ = -23.44 * cosθ  (θ=π→+23.44=夏至, θ=0→-23.44=冬至)
+function declination(theta){ return -TILT * Math.cos(theta); }
+
+// 昼の長さ(時間) at 緯度φ, 赤緯δ
+function dayLength(declDeg){
+  const d = declDeg*Math.PI/180;
+  let x = -Math.tan(LAT_RAD)*Math.tan(d);
+  if(x<=-1) return 24;   // 白夜
+  if(x>=1) return 0;     // 極夜
+  const H = Math.acos(x);
+  return 24*H/Math.PI;
+}
+function dayToDateStr(day){
+  // day 0 = 1月1日
+  const md=[31,28,31,30,31,30,31,31,30,31,30,31];
+  let d=day, m=0;
+  while(d>=md[m]){ d-=md[m]; m++; }
+  return (m+1)+"月"+(d+1)+"日";
+}
+function seasonOf(day){
+  // 北半球
+  if(day>=79 && day<172) return {name:"春",       sub:"春分→夏至",  col:"#7fd4a0"};
+  if(day>=172 && day<265) return {name:"夏",      sub:"夏至→秋分",  col:"#ffb347"};
+  if(day>=265 && day<356) return {name:"秋",      sub:"秋分→冬至",  col:"#e08a5b"};
+  return {name:"冬",                              sub:"冬至→春分",  col:"#7aa8e0"};
+}
+
+// ---------- Three.js ----------
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(45,1,0.1,200);
+
+const R = 9;            // 軌道半径(デフォルメ)
+const SUN_R = 2.6;
+const EARTH_R = 0.9;
+
+// --- 太陽 ---
+const sun = new THREE.Mesh(
+  new THREE.SphereGeometry(SUN_R,48,48),
+  new THREE.MeshBasicMaterial({color:0xffd166})
+);
+scene.add(sun);
+// 太陽グロー
+const glow = new THREE.Mesh(
+  new THREE.SphereGeometry(SUN_R*1.35,32,32),
+  new THREE.MeshBasicMaterial({color:0xff8c42, transparent:true, opacity:0.18})
+);
+scene.add(glow);
+const sunLight = new THREE.PointLight(0xfff3da, 2.4, 0, 0.4);
+sunLight.position.set(0,0,0);
+scene.add(sunLight);
+scene.add(new THREE.AmbientLight(0x223066, 0.55)); // 夜側を真っ黒にしない程度
+
+// --- 星 ---
+(function(){
+  const N=420, pos=new Float32Array(N*3);
+  for(let i=0;i<N;i++){
+    const r=60+Math.random()*30, t=Math.random()*Math.PI*2, p=Math.acos(2*Math.random()-1);
+    pos[i*3]=r*Math.sin(p)*Math.cos(t);
+    pos[i*3+1]=r*Math.cos(p);
+    pos[i*3+2]=r*Math.sin(p)*Math.sin(t);
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xbfd0ff,size:0.35,transparent:true,opacity:0.7})));
+})();
+
+// --- 軌道リング ---
+const orbitCurve = new THREE.RingGeometry(R-0.02,R+0.02,128);
+const orbitRing = new THREE.Mesh(orbitCurve,
+  new THREE.MeshBasicMaterial({color:0x6c7bb5, side:THREE.DoubleSide, transparent:true, opacity:0.35}));
+orbitRing.rotation.x = -Math.PI/2;
+scene.add(orbitRing);
+
+// 季節マーカー(軌道上の4点)
+const markerDays = [{d:356,c:0x7aa8e0,l:"冬至"},{d:79,c:0x7fd4a0,l:"春分"},{d:172,c:0xffb347,l:"夏至"},{d:265,c:0xe08a5b,l:"秋分"}];
+markerDays.forEach(m=>{
+  const th = dayToTheta(m.d);
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.16,16,16),
+    new THREE.MeshBasicMaterial({color:m.c}));
+  dot.position.set(R*Math.cos(th),0,R*Math.sin(th));
+  scene.add(dot);
+});
+
+// --- 地球システム ---
+// earthSys: 位置だけ動かす(回転させない=地軸の向きを固定するため)
+const earthSys = new THREE.Group();
+scene.add(earthSys);
+// tiltGroup: 地軸の傾き(固定方向)。+X方向へ傾ける
+const tiltGroup = new THREE.Group();
+tiltGroup.rotation.z = -TILT_RAD; // z軸まわりに傾けると北極が+X側へ
+earthSys.add(tiltGroup);
+// spinGroup: 自転
+const spinGroup = new THREE.Group();
+tiltGroup.add(spinGroup);
+
+// --- 地球本体(緯度経度グリッド+赤道+回帰線のテクスチャ) ---
+function makeEarthTexture(){
+  const c=document.createElement('canvas'); c.width=1024; c.height=512;
+  const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,512);
+  g.addColorStop(0,'#163e6e'); g.addColorStop(.5,'#2a7fd0'); g.addColorStop(1,'#163e6e');
+  x.fillStyle=g; x.fillRect(0,0,1024,512);
+  const ly=lat=>(90-lat)/180*512, lx=lon=>(lon+180)/360*1024;
+  // 経線・緯線
+  x.strokeStyle='rgba(190,215,255,.22)'; x.lineWidth=1;
+  for(let lon=-180;lon<=180;lon+=15){ x.beginPath(); x.moveTo(lx(lon),0); x.lineTo(lx(lon),512); x.stroke(); }
+  for(let lat=-75;lat<=75;lat+=15){ x.beginPath(); x.moveTo(0,ly(lat)); x.lineTo(1024,ly(lat)); x.stroke(); }
+  // 赤道(強調)
+  x.strokeStyle='rgba(255,209,102,.92)'; x.lineWidth=3;
+  x.beginPath(); x.moveTo(0,ly(0)); x.lineTo(1024,ly(0)); x.stroke();
+  // 回帰線(±23.44)
+  x.strokeStyle='rgba(255,160,90,.75)'; x.lineWidth=1.6; x.setLineDash([9,6]);
+  x.beginPath(); x.moveTo(0,ly(23.44)); x.lineTo(1024,ly(23.44)); x.stroke();
+  x.beginPath(); x.moveTo(0,ly(-23.44)); x.lineTo(1024,ly(-23.44)); x.stroke();
+  x.setLineDash([]);
+  // 極圏(±66.56)
+  x.strokeStyle='rgba(160,200,255,.4)'; x.lineWidth=1.2; x.setLineDash([4,5]);
+  x.beginPath(); x.moveTo(0,ly(66.56)); x.lineTo(1024,ly(66.56)); x.stroke();
+  x.beginPath(); x.moveTo(0,ly(-66.56)); x.lineTo(1024,ly(-66.56)); x.stroke();
+  x.setLineDash([]);
+  const t=new THREE.CanvasTexture(c); t.anisotropy=4; return t;
+}
+const earthMat = new THREE.MeshStandardMaterial({map:makeEarthTexture(), roughness:0.9, metalness:0.0, emissive:0x081a30, emissiveIntensity:0.3});
+const earth = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R,48,48), earthMat);
+spinGroup.add(earth);
+
+// 地軸の棒(自転と一緒に向く=傾きを示す)
+const axis = new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,EARTH_R*3.2,12),
+  new THREE.MeshBasicMaterial({color:0xff5470}));
+tiltGroup.add(axis); // tiltに入れる(自転で回らない方が軸として分かりやすい)
+// 北極側の小キャップ
+const npCap = new THREE.Mesh(new THREE.SphereGeometry(0.09,12,12), new THREE.MeshBasicMaterial({color:0xff5470}));
+npCap.position.y = EARTH_R*1.6; tiltGroup.add(npCap);
+
+// 地軸の向きが一定であることを示す点線(北極星方向の延長線)
+const axisDirGeo = new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(0,0,0), new THREE.Vector3(0,1,0)
+]);
+const axisDir = new THREE.Line(axisDirGeo,
+  new THREE.LineDashedMaterial({color:0xff8fae, dashSize:0.25, gapSize:0.2, transparent:true, opacity:0.55}));
+axisDir.computeLineDistances();
+
+// 日本マーカー(緯度LAT, 経度0基準) ローカル座標
+function latLonToVec(latDeg, lonDeg, r){
+  const la=latDeg*Math.PI/180, lo=lonDeg*Math.PI/180;
+  return new THREE.Vector3(
+    r*Math.cos(la)*Math.cos(lo),
+    r*Math.sin(la),
+    r*Math.cos(la)*Math.sin(lo)
+  );
+}
+const jp = new THREE.Mesh(new THREE.SphereGeometry(0.12,16,16),
+  new THREE.MeshBasicMaterial({color:0xff3b3b}));
+jp.position.copy(latLonToVec(LAT,0,EARTH_R*1.02));
+spinGroup.add(jp);
+const jpPin = new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.28,8),
+  new THREE.MeshBasicMaterial({color:0xff3b3b}));
+// ピンを地表から外向きに
+const jpUp = latLonToVec(LAT,0,1).normalize();
+jpPin.position.copy(latLonToVec(LAT,0,EARTH_R*1.16));
+jpPin.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), jpUp);
+spinGroup.add(jpPin);
+
+// 極の参照オブジェクト(ラベル用)
+const spoleObj=new THREE.Object3D(); spoleObj.position.y=-EARTH_R*1.6; tiltGroup.add(spoleObj);
+
+// 画面追従ラベル
+const labelsEl=document.getElementById('labels');
+function mkLabel(cls,text){const d=document.createElement('div');d.className='lbl '+cls;d.textContent=text;labelsEl.appendChild(d);return d;}
+const jpLabel=mkLabel('jp','日本 35.7°N');
+const nLabel=mkLabel('pole','北極');
+const sLabel=mkLabel('pole','南極');
+const sunLabel=mkLabel('sun','☀ 太陽の方向');
+
+// 太陽→地球 光線(平行光のイメージ)
+const rays = new THREE.Group();
+scene.add(rays);
+
+// 地球中心モードで太陽の方向を示す矢印
+const sunArrow = new THREE.ArrowHelper(new THREE.Vector3(1,0,0), new THREE.Vector3(), 1.8, 0xffd166, 0.4, 0.22);
+sunArrow.visible=false; scene.add(sunArrow);
+const sunDirObj = new THREE.Object3D(); scene.add(sunDirObj);
+
+// 視点モード
+let viewMode='sun';
+
+// ---------- カメラ制御(自前) ----------
+let camAz = 0.9, camPolar = 1.05, camDist = 22;
+const target = new THREE.Vector3(0,0,0);
+function updateCamera(){
+  camPolar = Math.max(0.15, Math.min(Math.PI-0.15, camPolar));
+  const minD = (viewMode==='earth') ? 1.5 : 6;
+  camDist = Math.max(minD, Math.min(60, camDist));
+  camera.position.set(
+    target.x + camDist*Math.sin(camPolar)*Math.cos(camAz),
+    target.y + camDist*Math.cos(camPolar),
+    target.z + camDist*Math.sin(camPolar)*Math.sin(camAz)
+  );
+  camera.lookAt(target);
+}
+let dragging=false, px=0, py=0;
+canvas.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;py=e.clientY;canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  camAz -= (e.clientX-px)*0.008;
+  camPolar -= (e.clientY-py)*0.008;
+  px=e.clientX;py=e.clientY;updateCamera();
+});
+canvas.addEventListener('pointerup',e=>{dragging=false;});
+canvas.addEventListener('pointercancel',e=>{dragging=false;});
+canvas.addEventListener('wheel',e=>{e.preventDefault();camDist*=(1+Math.sign(e.deltaY)*0.08);updateCamera();},{passive:false});
+// ピンチ
+let pinchD=0;
+canvas.addEventListener('touchstart',e=>{if(e.touches.length===2){pinchD=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);}},{passive:true});
+canvas.addEventListener('touchmove',e=>{
+  if(e.touches.length===2){
+    const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    if(pinchD){camDist*=pinchD/d;updateCamera();}
+    pinchD=d;
+  }
+},{passive:true});
+
+// ---------- 状態更新 ----------
+const elOrbit=document.getElementById('orbit');
+const elSpin=document.getElementById('spin');
+const spinStage=document.getElementById('spinStage');
+const elTimeStage=document.getElementById('timeStage');
+const nowBtn=document.getElementById('nowBtn');
+const elDate=document.getElementById('dateVal');
+const elTime=document.getElementById('timeVal');
+const elSeasonName=document.getElementById('seasonName');
+const elSeasonSub=document.getElementById('seasonSub');
+const elSeasonDot=document.getElementById('seasonDot');
+const elDecl=document.getElementById('decl');
+const elAlt=document.getElementById('alt');
+const elDaylen=document.getElementById('daylen');
+const elDN=document.getElementById('dn');
+const elFact=document.getElementById('factText');
+const quickBtns=Array.from(document.querySelectorAll('.quick button'));
+
+function buildRays(theta){
+  // 古いラインのgeometryを解放
+  for(let k=rays.children.length-1;k>=0;k--){
+    const c=rays.children[k];
+    if(c.geometry) c.geometry.dispose();
+  }
+  rays.clear();
+  const ePos = new THREE.Vector3(R*Math.cos(theta),0,R*Math.sin(theta));
+  const dir = ePos.clone().normalize();           // 太陽→地球方向
+  const perp1 = new THREE.Vector3(0,1,0);
+  const perp2 = new THREE.Vector3().crossVectors(dir,perp1).normalize();
+  const mat = new THREE.LineBasicMaterial({color:0xffe1a8, transparent:true, opacity:0.30});
+  for(let i=-1;i<=1;i++){
+    for(let j=-1;j<=1;j++){
+      const off = perp1.clone().multiplyScalar(i*0.7).add(perp2.clone().multiplyScalar(j*0.9));
+      const start = dir.clone().multiplyScalar(SUN_R).add(off);
+      const end = ePos.clone().add(off).sub(dir.clone().multiplyScalar(EARTH_R*1.2));
+      const g=new THREE.BufferGeometry().setFromPoints([start,end]);
+      rays.add(new THREE.Line(g,mat));
+    }
+  }
+}
+
+function update(){
+  const day = parseInt(elOrbit.value,10);
+  const minute = parseInt(elSpin.value,10);
+  const theta = dayToTheta(day);
+
+  // 地球位置
+  earthSys.position.set(R*Math.cos(theta),0,R*Math.sin(theta));
+  // 自転(時刻)。地球→太陽の水平方位を基準に、正午(12:00)で日本(経度0マーカー)が
+  // 太陽を向くよう位相を合わせる。時刻が進むと西から東へ自転。
+  const sunAz = Math.atan2(-Math.sin(theta), -Math.cos(theta));
+  const spinAngle = sunAz + ((minute-720)/1440)*Math.PI*2;
+  spinGroup.rotation.y = spinAngle;
+
+  // 軸延長線を地球位置に追従
+  axisDir.position.copy(earthSys.position);
+  const tiltUp = new THREE.Vector3(Math.sin(TILT_RAD),Math.cos(TILT_RAD),0).normalize();
+  axisDir.scale.set(1, R*1.6, 1);
+  axisDir.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), tiltUp);
+  if(!axisDir.parent) scene.add(axisDir);
+
+  buildRays(theta);
+
+  // 数値
+  const decl = declination(theta);
+  const alt = 90 - Math.abs(LAT - decl);
+  const dl = dayLength(decl);
+  const s = seasonOf(day);
+
+  elDate.textContent = dayToDateStr(day);
+  const hh=Math.floor(minute/60), mm=minute%60;
+  const tstr=String(hh).padStart(2,'0')+":"+String(mm).padStart(2,'0');
+  elTime.textContent = tstr;
+  elTimeStage.textContent = tstr;
+  if(spinStage.value!=String(minute)) spinStage.value=minute;
+  elSeasonName.textContent = s.name;
+  elSeasonSub.textContent = s.sub;
+  elSeasonDot.style.color = s.col;
+  elSeasonDot.style.background = s.col;
+  elDecl.textContent = (decl>=0?"+":"")+decl.toFixed(1);
+  elAlt.textContent = alt.toFixed(1);
+  elDaylen.textContent = dl.toFixed(1);
+
+  // 東京の昼夜判定: 日本マーカーのワールド位置と太陽方向の内積
+  spinGroup.updateMatrixWorld(true);
+  const jpWorld = new THREE.Vector3(); jp.getWorldPosition(jpWorld);
+  const toSun = new THREE.Vector3(0,0,0).sub(jpWorld).normalize(); // マーカー→太陽
+  const surfaceNormal = jpWorld.clone().sub(earthSys.position).normalize();
+  const dot = surfaceNormal.dot(toSun);
+  if(dot>0.05){ elDN.innerHTML='<span style="color:#ffd166">☀ 昼</span>'; }
+  else if(dot<-0.05){ elDN.innerHTML='<span style="color:#8aa0d8">☾ 夜</span>'; }
+  else { elDN.innerHTML='<span style="color:#e0a060">🌅 朝/夕</span>'; }
+
+  // 季節の解説
+  let f;
+  if(s.name==="夏"){
+    f="北極が太陽の方へ傾いている側です。だから東京では太陽が高く昇り、昼が長くなって暑い。<b>太陽との距離は関係ありません</b>。むしろ地球が太陽に最も近づくのは1月（北半球の冬）です。";
+  }else if(s.name==="冬"){
+    f="北極が太陽と反対へ傾いている側です。太陽は低くしか昇らず昼も短いため寒くなる。<b>このとき地球は1年で最も太陽に近い</b>。近いのに寒いのは、季節が距離ではなく<b>地軸の傾き</b>で決まる証拠です。";
+  }else{
+    f="地軸が太陽に対して横を向く時期で、昼と夜がほぼ同じ長さ（昼の長さが約12時間）。太陽は真東から昇り真西へ沈みます。傾きが「効かない」中間の状態です。";
+  }
+  elFact.innerHTML = f;
+
+  // quick強調
+  quickBtns.forEach(b=>b.classList.toggle('on', parseInt(b.dataset.day,10)===day));
+
+  // 太陽方向の矢印(地球中心モードで表示)
+  const toSunDir = earthSys.position.clone().multiplyScalar(-1).normalize();
+  sunArrow.position.copy(earthSys.position).add(toSunDir.clone().multiplyScalar(EARTH_R*1.4));
+  sunArrow.setDirection(toSunDir);
+  sunArrow.visible = (viewMode==='earth');
+  sunDirObj.position.copy(earthSys.position).add(toSunDir.clone().multiplyScalar(EARTH_R*1.4+3.4));
+
+  // 地球中心モードはカメラ注視点を地球に追従
+  if(viewMode==='earth') target.copy(earthSys.position);
+  updateCamera();
+}
+
+elOrbit.addEventListener('input',update);
+elSpin.addEventListener('input',update);
+spinStage.addEventListener('input',()=>{ elSpin.value=spinStage.value; update(); });
+quickBtns.forEach(b=>b.addEventListener('click',()=>{elOrbit.value=b.dataset.day;update();}));
+
+// 現在時刻に合わせる
+function setNow(){
+  const now=new Date();
+  const start=new Date(now.getFullYear(),0,0);
+  let doy=Math.floor((now-start)/86400000)-1;
+  doy=Math.max(0,Math.min(364,doy));
+  const mod=now.getHours()*60+now.getMinutes();
+  elOrbit.value=doy; elSpin.value=mod; spinStage.value=mod;
+  update();
+}
+nowBtn.addEventListener('click',setNow);
+
+// 視点モード切替
+const vSun=document.getElementById('viewSun'), vEarth=document.getElementById('viewEarth');
+function setView(m){
+  viewMode=m;
+  vSun.classList.toggle('on', m==='sun');
+  vEarth.classList.toggle('on', m==='earth');
+  if(m==='sun'){ target.set(0,0,0); camDist=22; camPolar=1.05; camAz=0.9; }
+  else { camDist=5.5; camPolar=1.15; }
+  update();
+}
+vSun.addEventListener('click',()=>setView('sun'));
+vEarth.addEventListener('click',()=>setView('earth'));
+
+// ---------- 再生 ----------
+let playMode=null; // 'day' | 'year' | null
+const playDayBtn=document.getElementById('playDay');
+const playYearBtn=document.getElementById('playYear');
+function updatePlayUI(){
+  playDayBtn.innerHTML = playMode==='day' ? "❚❚ 停止" : "▶ 1日";
+  playYearBtn.innerHTML = playMode==='year' ? "❚❚ 停止" : "▶ 1年";
+  playDayBtn.classList.toggle('on', playMode==='day');
+  playYearBtn.classList.toggle('on', playMode==='year');
+}
+playDayBtn.addEventListener('click',()=>{ playMode = playMode==='day' ? null : 'day'; updatePlayUI(); });
+playYearBtn.addEventListener('click',()=>{ playMode = playMode==='year' ? null : 'year'; updatePlayUI(); });
+
+// ---------- リサイズ ----------
+let curW=1, curH=1;
+function resize(){
+  const r=canvas.parentElement.getBoundingClientRect();
+  curW=r.width; curH=r.height;
+  renderer.setSize(r.width,r.height,false);
+  camera.aspect=r.width/r.height;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize',resize);
+
+// ---------- ラベル更新 ----------
+const _w=new THREE.Vector3();
+function placeLabel(el,obj3d,isPole){
+  obj3d.getWorldPosition(_w);
+  const normal=_w.clone().sub(earthSys.position).normalize();
+  const toCam=camera.position.clone().sub(_w).normalize();
+  if(normal.dot(toCam) < (isPole?-0.25:0.02)){ el.style.opacity='0'; return; }
+  const v=_w.clone().project(camera);
+  if(v.z>1){ el.style.opacity='0'; return; }
+  el.style.left=((v.x*0.5+0.5)*curW)+'px';
+  el.style.top=((-v.y*0.5+0.5)*curH)+'px';
+  el.style.opacity='1';
+}
+function updateLabels(){
+  spinGroup.updateMatrixWorld(true);
+  placeLabel(jpLabel,jp,false);
+  placeLabel(nLabel,npCap,true);
+  placeLabel(sLabel,spoleObj,true);
+  // 太陽方向ラベル(地球中心モードのみ)
+  if(viewMode==='earth'){
+    const v=sunDirObj.position.clone().project(camera);
+    if(v.z<=1){
+      sunLabel.style.left=((v.x*0.5+0.5)*curW)+'px';
+      sunLabel.style.top=((-v.y*0.5+0.5)*curH)+'px';
+      sunLabel.style.opacity='1';
+    } else sunLabel.style.opacity='0';
+  } else sunLabel.style.opacity='0';
+}
+
+// ---------- ループ ----------
+const reduce = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+function loop(){
+  requestAnimationFrame(loop);
+  if(playMode==='day'){
+    // 1日(自転)を約3秒で1周。1周するごとに日付を+1して翌日へ進める。
+    // これで止まらず、自転1回=公転1日という実際の比率で回る。
+    let m=parseInt(elSpin.value,10)+(reduce?72:8);
+    if(m>1439){
+      m-=1440;
+      let d=parseInt(elOrbit.value,10)+1;
+      if(d>364) d-=365;
+      elOrbit.value=d;
+    }
+    elSpin.value=m; spinStage.value=m;
+    update();
+  }else if(playMode==='year'){
+    // 1年(公転)を約12秒で1周。季節が巡る。自転は別軸なので進めない。
+    let d=parseInt(elOrbit.value,10)+(reduce?2:0.5);
+    if(d>364) d-=365;
+    elOrbit.value=Math.round(d);
+    update();
+  }
+  glow.material.opacity = 0.16 + Math.sin(Date.now()*0.0015)*0.04;
+  updateLabels();
+  renderer.render(scene,camera);
+}
+
+resize();
+updateCamera();
+setNow();
+loop();
+
+})();
+</script>
+</body>
+</html>
